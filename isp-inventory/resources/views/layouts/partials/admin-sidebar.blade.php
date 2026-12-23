@@ -35,13 +35,19 @@
     </a>
 
     <div class="sidebar-section">Stok &amp; Transaksi</div>
-    <a class="nav-link disabled" href="#" aria-disabled="true" title="Tahap 7">
+    <a class="nav-link {{ request()->routeIs('admin.stock-ins.*') ? 'active' : '' }}"
+        href="{{ route('admin.stock-ins.index') }}">
         <i class="bi bi-arrow-down-circle"></i> Stok Masuk
+    </a>
+    <a class="nav-link {{ request()->routeIs('admin.stock-adjustments.*') ? 'active' : '' }}"
+        href="{{ route('admin.stock-adjustments.index') }}">
+        <i class="bi bi-sliders"></i> Penyesuaian Stok
     </a>
     <a class="nav-link disabled" href="#" aria-disabled="true" title="Tahap 10">
         <i class="bi bi-arrow-left-right"></i> Monitoring Transaksi
     </a>
-    <a class="nav-link disabled" href="#" aria-disabled="true" title="Tahap 9">
+    <a class="nav-link {{ request()->routeIs('admin.returns.*') ? 'active' : '' }}"
+        href="{{ route('admin.returns.index') }}">
         <i class="bi bi-arrow-return-left"></i> Verifikasi Kembali
     </a>
 

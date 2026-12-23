@@ -1,35 +1,30 @@
 <?php
+
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\Admin\TechnicianController;
 use App\Http\Controllers\Admin\ToolController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\StockInController;
+use App\Http\Controllers\Admin\StockAdjustmentController;
+use App\Http\Controllers\Technician\OutboundTransactionController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\ReturnVerificationController;
+use App\Http\Controllers\Technician\ToolReturnController;
+
 
 // Halaman utama mengarah ke portal teknisi (LAN)
 Route::middleware('lan.only')->group(function () {
-    Route::get('/', fn () => redirect()->route('technician.transactions.create'));
+    Route::get('/', fn() => redirect()->route('technician.transactions.create'));
 
     Route::prefix('teknisi')->name('technician.')->group(function () {
-        Route::get('/pengambilan', function () {
-            return response('Portal Teknisi: Form Pengambilan Inventaris (Tahap 8)', 200);
-        })->name('transactions.create');
 
-        Route::post('/pengambilan', function () {
-            return response('Submit Pengambilan (Tahap 8)', 201);
-        })->name('transactions.store');
-
-        Route::get('/pengembalian', function () {
-            return response('Portal Teknisi: Checklist Pengembalian Alat (Tahap 9)', 200);
-        })->name('returns.index');
-
-        Route::post('/pengembalian', function () {
-            return response('Submit Pengembalian (Tahap 9)', 201);
-        })->name('returns.store');
-
-        Route::get('/riwayat', function () {
-            return response('Portal Teknisi: Status & Riwayat Transaksi Tim (Tahap 8/10)', 200);
-        })->name('transactions.index');
+        // Di dalam Route::prefix('teknisi')->name('technician.')->group(...):
+        Route::get('/pengambilan', [OutboundTransactionController::class, 'create'])->name('transactions.create');
+        Route::post('/pengambilan', [OutboundTransactionController::class, 'store'])->name('transactions.store');
+        Route::get('/riwayat', [OutboundTransactionController::class, 'index'])->name('transactions.index');
+        Route::get('/pengembalian', [ToolReturnController::class, 'index'])->name('returns.index');
+        Route::post('/pengembalian', [ToolReturnController::class, 'store'])->name('returns.store');
     });
 });
 
@@ -51,11 +46,16 @@ Route::middleware(['auth', 'admin.auth'])
 
         Route::patch('materials/{material}/toggle', [MaterialController::class, 'toggleActive'])->name('materials.toggle');
         Route::resource('materials', MaterialController::class)->except(['show']);
+        Route::resource('stock-ins', StockInController::class)->only(['index', 'create', 'store', 'show']);
+        Route::get('stock-adjustments', [StockAdjustmentController::class, 'index'])->name('stock-adjustments.index');
+        Route::post('stock-adjustments', [StockAdjustmentController::class, 'store'])->name('stock-adjustments.store');
+        Route::get('returns', [ReturnVerificationController::class, 'index'])->name('returns.index');
+        Route::post('returns/{returnDetail}/verify', [ReturnVerificationController::class, 'verify'])->name('returns.verify');
     });
 
 // Kompatibilitas redirect bawaan Breeze (/dashboard -> /admin/dashboard)
-Route::get('/dashboard', fn () => redirect()->route('admin.dashboard'))
+Route::get('/dashboard', fn() => redirect()->route('admin.dashboard'))
     ->middleware(['auth', 'admin.auth'])
     ->name('dashboard');
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
