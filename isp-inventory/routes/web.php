@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ReturnVerificationController;
 use App\Http\Controllers\Technician\ToolReturnController;
 use App\Http\Controllers\Admin\TransactionMonitoringController;
+use App\Http\Controllers\Admin\ReportController;
 
 
 // Halaman utama mengarah ke portal teknisi (LAN)
@@ -54,6 +55,9 @@ Route::middleware(['auth', 'admin.auth'])
         Route::post('returns/{returnDetail}/verify', [ReturnVerificationController::class, 'verify'])->name('returns.verify');
         Route::get('transactions', [TransactionMonitoringController::class, 'index'])->name('transactions.index');
         Route::get('transactions/{transaction}', [TransactionMonitoringController::class, 'show'])->name('transactions.show');
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/export/excel', [ReportController::class, 'exportExcel'])->name('reports.export.excel');
+        Route::get('reports/export/pdf', [ReportController::class, 'exportPdf'])->name('reports.export.pdf');
     });
 
 // Kompatibilitas redirect bawaan Breeze (/dashboard -> /admin/dashboard)
