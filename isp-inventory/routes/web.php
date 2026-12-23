@@ -11,6 +11,7 @@ use App\Http\Controllers\Technician\OutboundTransactionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ReturnVerificationController;
 use App\Http\Controllers\Technician\ToolReturnController;
+use App\Http\Controllers\Admin\TransactionMonitoringController;
 
 
 // Halaman utama mengarah ke portal teknisi (LAN)
@@ -51,6 +52,8 @@ Route::middleware(['auth', 'admin.auth'])
         Route::post('stock-adjustments', [StockAdjustmentController::class, 'store'])->name('stock-adjustments.store');
         Route::get('returns', [ReturnVerificationController::class, 'index'])->name('returns.index');
         Route::post('returns/{returnDetail}/verify', [ReturnVerificationController::class, 'verify'])->name('returns.verify');
+        Route::get('transactions', [TransactionMonitoringController::class, 'index'])->name('transactions.index');
+        Route::get('transactions/{transaction}', [TransactionMonitoringController::class, 'show'])->name('transactions.show');
     });
 
 // Kompatibilitas redirect bawaan Breeze (/dashboard -> /admin/dashboard)
